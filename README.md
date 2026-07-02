@@ -1,89 +1,100 @@
 # Comedy Studio 🎭
 
-一個可**產生**與**改圖**的喜劇圖片 Web 應用，設計給 Cloud Agent 環境運行與管理。
+喜劇圖片 Web App：**迷因 / 濾鏡 / 笑話卡片** + **本機 ComfyUI AI 生圖**。
+
+## 一鍵安裝（git clone 後）
+
+### macOS / Linux
+
+```bash
+git clone https://github.com/CasterLu/123.git
+cd 123
+chmod +x scripts/*.sh
+./scripts/setup.sh    # 第一次：裝環境、下載 ComfyUI、下載模型（約 4GB）
+./scripts/start.sh    # 啟動 ComfyUI + 網頁
+```
+
+瀏覽器開：**http://localhost:5050**
+
+### Windows（PowerShell）
+
+```powershell
+git clone https://github.com/CasterLu/123.git
+cd 123
+.\scripts\setup.ps1
+.\scripts\start.ps1
+```
+
+---
+
+## 這包會自動幫你裝什麼？
+
+| 項目 | setup 腳本 |
+|------|-----------|
+| Python 虛擬環境 `.venv` | ✅ 自動 |
+| ComfyUI 本體 → `third_party/ComfyUI` | ✅ 自動 git clone |
+| 預設模型 SD 1.5（~4GB） | ✅ 自動下載 |
+| Comedy Studio 依賴 | ✅ 自動 |
+| NVIDIA GPU / CUDA PyTorch | ✅ 有 GPU 會嘗試裝 CUDA 版 |
+
+> ComfyUI 和模型**不會**直接 commit 進 git（太大），但 `setup` 跑完就齊了。
+
+### 跳過模型下載（已有自己的模型）
+
+```bash
+SKIP_MODEL_DOWNLOAD=1 ./scripts/setup.sh
+```
+
+把模型放到 `third_party/ComfyUI/models/checkpoints/`，並在 `comedy-studio/.env` 設定 `COMFYUI_MODEL`。
+
+### 停止 ComfyUI
+
+```bash
+./scripts/stop.sh
+```
+
+---
+
+## 手動啟動（不用腳本）
+
+```bash
+cd comedy-studio
+pip install -r requirements.txt
+python3 app.py
+```
+
+僅 Pillow 功能可用；ComfyUI 需另開。
+
+---
 
 ## 功能
 
 | 類別 | 功能 |
 |------|------|
-| **產生** | 隨機/自訂笑話卡片、Prompt 喜劇海報、**本機 ComfyUI txt2img** |
-| **改圖** | 迷因上下文字、喜劇濾鏡、對話框、表情雨、**本機 ComfyUI img2img** |
+| **產生** | 笑話卡片、Prompt 海報、ComfyUI txt2img |
+| **改圖** | 迷因、濾鏡、對話框、表情雨、ComfyUI img2img |
 
-## 快速啟動
+## API
 
-```bash
-cd comedy-studio
-pip install -r requirements.txt
-python3 app.py
-```
+- `GET /health` — 健康檢查
+- `GET /api/comfyui/status` — ComfyUI 連線狀態
+- `POST /api/generate/comfyui/txt2img` — AI 生圖
+- `POST /api/generate/comfyui/img2img` — AI 改圖
+- 其餘見 `comedy-studio/app.py`
 
-瀏覽器開啟：**http://localhost:5050**
+## 需求
 
-健康檢查：`GET /health`
-
-## API 一覽
-
-- `POST /api/generate/card` — 產生笑話卡片（`setup`, `punchline` 可選）
-- `POST /api/generate/prompt` — 依 prompt 產生海報
-- `POST /api/edit/meme` — 上傳圖 + 上下文字
-- `POST /api/edit/filter` — 上傳圖 + `style`（cartoon / vintage / neon / clown）
-- `POST /api/edit/bubble` — 上傳圖 + 對話文字
-- `POST /api/edit/emoji-rain` — 上傳圖 + 表情雨
-- `GET /api/comfyui/status` — 檢查本機 ComfyUI 連線與模型列表
-- `POST /api/generate/comfyui/txt2img` — ComfyUI 文字生圖
-- `POST /api/generate/comfyui/img2img` — ComfyUI 上傳改圖
-
-## 本機 ComfyUI 設定
-
-ComfyUI 需在你自己的電腦上運行；Comedy Studio 透過 HTTP API 連線。
-
-### 1. 啟動 ComfyUI
-
-```bash
-# 進入你的 ComfyUI 目錄後
-python main.py --listen 127.0.0.1 --port 8188
-```
-
-把 checkpoint 模型放到 `ComfyUI/models/checkpoints/`。
-
-### 2. 設定環境變數（可選）
-
-複製 `comedy-studio/.env.example` 並調整：
-
-```bash
-export COMFYUI_URL=http://127.0.0.1:8188
-export COMFYUI_MODEL=你的模型.safetensors   # 留空則用第一個 checkpoint
-export COMFYUI_TIMEOUT=300
-```
-
-### 3. 啟動 Comedy Studio
-
-```bash
-cd comedy-studio
-pip install -r requirements.txt
-python3 app.py
-```
-
-打開 http://localhost:5050 ，頁首會顯示 ComfyUI 連線狀態。  
-使用 **ComfyUI 生圖 / 改圖** 分頁即可。
-
-> 內容審查與 NSFW 能力完全由你本機安裝的 checkpoint / LoRA 決定，Comedy Studio 不做額外過濾。
+- Python 3.10+
+- 磁碟空間建議 **10GB+**（含模型）
+- **NVIDIA GPU 建議**（沒 GPU 也能跑，但 AI 生圖很慢）
 
 ## 專案結構
 
 ```
-comedy-studio/
-  app.py              # Flask 主程式
-  comedy/
-    effects.py        # 改圖效果
-    generator.py      # 產圖邏輯
-    comfyui_client.py # 本機 ComfyUI API
-  templates/          # 前端頁面
-  static/             # CSS / JS
-  uploads/            # 上傳暫存
-  output/             # 輸出圖片
+123/
+  scripts/setup.sh      # 一鍵安裝
+  scripts/start.sh      # 一鍵啟動
+  comedy-studio/        # Web App
+  third_party/ComfyUI/  # setup 後出現
+  .venv/                # setup 後出現
 ```
-
-## Cloud Agent
-
-`.cursor/environment.json` 已設定安裝與啟動指令，雲端 Agent 可自動帶起服務。

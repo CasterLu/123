@@ -1,0 +1,11 @@
+.venv/
+third_party/
+logs/
+*.pid
+.env
+comedy-studio/output/*
+!comedy-studio/output/.gitkeep
+comedy-studio/uploads/*
+!comedy-studio/uploads/.gitkeep
+__pycache__/
+*.pyc
