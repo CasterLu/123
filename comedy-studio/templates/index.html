@@ -11,7 +11,8 @@
   <header class="hero">
     <p class="eyebrow">Cloud Comedy Lab</p>
     <h1>Comedy Studio</h1>
-    <p class="subtitle">產生喜劇圖片、改圖、迷因、濾鏡 — 全在瀏覽器一鍵完成</p>
+    <p class="subtitle">產生喜劇圖片、改圖、迷因、濾鏡 — 支援本機 ComfyUI AI 生圖</p>
+    <div id="comfyui-badge" class="comfyui-badge">ComfyUI 檢查中…</div>
   </header>
 
   <main class="layout">
@@ -20,6 +21,8 @@
       <div class="tabs" data-tabs="generate">
         <button class="tab active" data-tab="card">笑話卡片</button>
         <button class="tab" data-tab="prompt">自訂 Prompt</button>
+        <button class="tab" data-tab="comfy-txt2img">ComfyUI 生圖</button>
+        <button class="tab" data-tab="comfy-img2img">ComfyUI 改圖</button>
       </div>
 
       <form id="form-card" class="tab-panel active" data-panel="card">
@@ -34,6 +37,63 @@
         <label>喜劇 Prompt</label>
         <textarea name="prompt" rows="4" placeholder="一隻企鵝在講 stand-up，觀眾全是魚"></textarea>
         <button type="submit">產生海報</button>
+      </form>
+
+      <form id="form-comfy-txt2img" class="tab-panel" data-panel="comfy-txt2img">
+        <p class="hint">連線本機 ComfyUI（預設 127.0.0.1:8188），模型由你本機 checkpoint 決定。</p>
+        <label>Prompt</label>
+        <textarea name="prompt" rows="3" placeholder="comedy club stage, spotlight, cinematic" required></textarea>
+        <label>Negative Prompt</label>
+        <input name="negative" placeholder="blurry, low quality, watermark" />
+        <div class="grid-2">
+          <div>
+            <label>寬</label>
+            <input name="width" type="number" value="768" min="256" max="2048" step="64" />
+          </div>
+          <div>
+            <label>高</label>
+            <input name="height" type="number" value="768" min="256" max="2048" step="64" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Steps</label>
+            <input name="steps" type="number" value="24" min="1" max="80" />
+          </div>
+          <div>
+            <label>CFG</label>
+            <input name="cfg" type="number" value="7" min="1" max="20" step="0.5" />
+          </div>
+        </div>
+        <label>模型（留空用預設 checkpoint）</label>
+        <input name="model" id="comfy-model-txt2img" list="comfy-models" placeholder="例如 model.safetensors" />
+        <datalist id="comfy-models"></datalist>
+        <label>Seed（可留空隨機）</label>
+        <input name="seed" type="number" placeholder="隨機" />
+        <button type="submit">ComfyUI 生圖</button>
+      </form>
+
+      <form id="form-comfy-img2img" class="tab-panel" data-panel="comfy-img2img">
+        <p class="hint">上傳圖片後依 prompt 改圖；denoise 越高變化越大。</p>
+        <label>上傳圖片</label>
+        <input type="file" name="image" accept="image/*" required />
+        <label>Prompt</label>
+        <textarea name="prompt" rows="3" placeholder="make it look like a comedy movie poster" required></textarea>
+        <label>Negative Prompt</label>
+        <input name="negative" placeholder="blurry, low quality" />
+        <div class="grid-2">
+          <div>
+            <label>Denoise</label>
+            <input name="denoise" type="number" value="0.65" min="0.1" max="1" step="0.05" />
+          </div>
+          <div>
+            <label>Steps</label>
+            <input name="steps" type="number" value="24" min="1" max="80" />
+          </div>
+        </div>
+        <label>模型（留空用預設）</label>
+        <input name="model" list="comfy-models" placeholder="checkpoint 檔名" />
+        <button type="submit">ComfyUI 改圖</button>
       </form>
     </section>
 
@@ -96,7 +156,7 @@
   </main>
 
   <footer>
-  Comedy Studio · 雲端運行中 · Pillow powered
+  Comedy Studio · Pillow + 本機 ComfyUI
   </footer>
 
   <script src="/static/js/app.js"></script>

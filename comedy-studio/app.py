@@ -11,6 +11,8 @@ from PIL import Image
 from werkzeug.utils import secure_filename
 
 from comedy import (
+    ComfyUIClient,
+    ComfyUIError,
     add_emoji_rain,
     add_meme_text,
     add_speech_bubble,
@@ -60,7 +62,130 @@ def index():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "ok", "service": "comedy-studio"})
+    comfy = ComfyUIClient()
+    return jsonify(
+        {
+            "status": "ok",
+            "service": "comedy-studio",
+            "comfyui": {
+                "url": comfy.base_url,
+                "available": comfy.is_available(),
+            },
+        }
+    )
+
+
+@app.get("/api/comfyui/status")
+def api_comfyui_status():
+    client = ComfyUIClient()
+    if not client.is_available():
+        return jsonify(
+            {
+                "ok": False,
+                "available": False,
+                "url": client.base_url,
+                "error": "無法連線本機 ComfyUI，請先啟動 ComfyUI（預設 http://127.0.0.1:8188）",
+            }
+        )
+    try:
+        models = client.list_checkpoints()
+        default_model = client.resolve_model()
+    except ComfyUIError as exc:
+        return jsonify({"ok": False, "available": True, "url": client.base_url, "error": str(exc)})
+    return jsonify(
+        {
+            "ok": True,
+            "available": True,
+            "url": client.base_url,
+            "models": models,
+            "default_model": default_model,
+        }
+    )
+
+
+def _parse_int(value: str | None, default: int) -> int:
+    try:
+        return int(value) if value else default
+    except ValueError:
+        return default
+
+
+def _parse_float(value: str | None, default: float) -> float:
+    try:
+        return float(value) if value else default
+    except ValueError:
+        return default
+
+
+def _comfyui_generate_txt2img():
+    prompt = request.form.get("prompt", "").strip()
+    if not prompt:
+        raise ValueError("請輸入 prompt")
+    client = ComfyUIClient()
+    if not client.is_available():
+        raise ComfyUIError("ComfyUI 未啟動，請在本機先跑起來")
+    return client.generate_txt2img(
+        prompt=prompt,
+        negative_prompt=request.form.get("negative", "").strip() or "blurry, low quality, watermark",
+        width=_parse_int(request.form.get("width"), 768),
+        height=_parse_int(request.form.get("height"), 768),
+        steps=_parse_int(request.form.get("steps"), 24),
+        cfg=_parse_float(request.form.get("cfg"), 7.0),
+        seed=_parse_int(request.form.get("seed"), None) if request.form.get("seed") else None,
+        model=request.form.get("model", "").strip() or None,
+    )
+
+
+@app.post("/api/generate/comfyui/txt2img")
+def api_comfyui_txt2img():
+    try:
+        result = _comfyui_generate_txt2img()
+    except (ValueError, ComfyUIError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    filename = _save_result(result.image, "comfy_txt2img")
+    return jsonify(
+        {
+            "ok": True,
+            "filename": filename,
+            "url": f"/output/{filename}",
+            "seed": result.seed,
+            "model": result.model,
+        }
+    )
+
+
+@app.post("/api/generate/comfyui/img2img")
+def api_comfyui_img2img():
+    try:
+        image = _load_upload()
+        prompt = request.form.get("prompt", "").strip()
+        if not prompt:
+            raise ValueError("請輸入 prompt")
+        client = ComfyUIClient()
+        if not client.is_available():
+            raise ComfyUIError("ComfyUI 未啟動，請在本機先跑起來")
+        result = client.generate_img2img(
+            image=image,
+            prompt=prompt,
+            negative_prompt=request.form.get("negative", "").strip() or "blurry, low quality, watermark",
+            denoise=_parse_float(request.form.get("denoise"), 0.65),
+            steps=_parse_int(request.form.get("steps"), 24),
+            cfg=_parse_float(request.form.get("cfg"), 7.0),
+            seed=_parse_int(request.form.get("seed"), None) if request.form.get("seed") else None,
+            model=request.form.get("model", "").strip() or None,
+        )
+    except (ValueError, ComfyUIError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    filename = _save_result(result.image, "comfy_img2img")
+    return jsonify(
+        {
+            "ok": True,
+            "filename": filename,
+            "url": f"/output/{filename}",
+            "seed": result.seed,
+            "model": result.model,
+        }
+    )
 
 
 @app.post("/api/generate/card")
