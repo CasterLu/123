@@ -24,15 +24,21 @@ function Test-ComfyReady {
     } catch { return $false }
 }
 
+$PythonExe = Join-Path $Venv "Scripts\python.exe"
+
 if (-not (Test-ComfyReady)) {
     Write-Host "啟動 ComfyUI..."
-    Start-Process -FilePath python -ArgumentList "main.py", "--listen", "127.0.0.1", "--port", $ComfyPort -WorkingDirectory $ComfyDir -WindowStyle Minimized
+    Start-Process -FilePath $PythonExe -ArgumentList "main.py", "--listen", "127.0.0.1", "--port", $ComfyPort -WorkingDirectory $ComfyDir -WindowStyle Minimized
     for ($i = 0; $i -lt 90; $i++) {
         if (Test-ComfyReady) { break }
         Start-Sleep -Seconds 2
+    }
+    if (-not (Test-ComfyReady)) {
+        Write-Host "ComfyUI 啟動逾時，請確認 third_party\ComfyUI 存在且已執行過 setup.ps1"
+        exit 1
     }
 }
 
 Write-Host "啟動 Comedy Studio: http://localhost:$StudioPort"
 Set-Location (Join-Path $Root "comedy-studio")
-python -c "from app import app; app.run(host='0.0.0.0', port=$StudioPort, debug=False)"
+& $PythonExe -c "from app import app; app.run(host='0.0.0.0', port=$StudioPort, debug=False)"

@@ -16,7 +16,7 @@ chmod +x scripts/*.sh
 
 瀏覽器開：**http://localhost:5050**
 
-### Windows（PowerShell）
+### Windows（PowerShell 或 CMD）
 
 ```powershell
 git clone https://github.com/CasterLu/123.git
@@ -24,6 +24,16 @@ cd 123
 .\scripts\setup.ps1
 .\scripts\start.ps1
 ```
+
+或用 CMD 雙擊 / 執行：
+
+```bat
+scripts\setup.bat
+scripts\start.bat
+```
+
+> Windows **不要**用 `.sh`（那是 Linux/macOS 用）。  
+> 若已裝 Git Bash / WSL，`.sh` 也能跑，但建議直接用 `.ps1` / `.bat`。
 
 ---
 
