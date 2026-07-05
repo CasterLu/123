@@ -1,0 +1,239 @@
+:root {
+  --bg: #0f1020;
+  --panel: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f8f9ff;
+  --muted: #a8adc7;
+  --accent: #ff6b6b;
+  --accent-2: #4ecdc4;
+  --accent-3: #ffe66d;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: radial-gradient(circle at top, #1a1d3a, var(--bg) 55%);
+}
+
+.bg-orbs::before,
+.bg-orbs::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  z-index: -1;
+}
+
+.bg-orbs::before {
+  width: 320px;
+  height: 320px;
+  background: var(--accent);
+  top: 10%;
+  left: -80px;
+}
+
+.bg-orbs::after {
+  width: 280px;
+  height: 280px;
+  background: var(--accent-2);
+  bottom: 5%;
+  right: -60px;
+}
+
+.hero {
+  text-align: center;
+  padding: 3rem 1.5rem 1rem;
+}
+
+.eyebrow {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-3);
+  font-size: 0.8rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  margin: 0.4rem 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: var(--muted);
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+  padding: 1rem 1.5rem 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.25rem;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: linear-gradient(90deg, var(--accent), #ff8e8e);
+  border-color: transparent;
+  color: #111;
+  font-weight: 700;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+label {
+  display: block;
+  margin: 0.75rem 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+input, textarea, select, button {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+}
+
+input, textarea, select {
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+}
+
+button {
+  margin-top: 1rem;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  color: #111;
+  background: linear-gradient(90deg, var(--accent-2), #7ee8df);
+}
+
+button:hover { filter: brightness(1.05); }
+button:disabled { opacity: 0.6; cursor: wait; }
+
+.preview-panel { grid-column: 1 / -1; }
+
+.status {
+  color: var(--muted);
+  min-height: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.preview-frame {
+  min-height: 320px;
+  border-radius: 16px;
+  border: 1px dashed var(--border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.preview-frame img {
+  max-width: 100%;
+  max-height: 520px;
+  display: block;
+}
+
+.placeholder {
+  color: var(--muted);
+  padding: 2rem;
+  text-align: center;
+}
+
+.download {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--accent-3);
+  color: #111;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.comfyui-badge {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.comfyui-badge.online {
+  border-color: rgba(78, 205, 196, 0.5);
+  color: #9ef7ef;
+}
+
+.comfyui-badge.offline {
+  border-color: rgba(255, 107, 107, 0.5);
+  color: #ffb3b3;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 0.5rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+}
